@@ -43,7 +43,7 @@ const api = {
 
   async catalog() {
     const [products, categories, settings] = await Promise.all([
-      this.request('/api/products'),
+      this.request('/api/products?per_page=200'),
       this.request('/api/categories'),
       this.request('/api/settings'),
     ]);

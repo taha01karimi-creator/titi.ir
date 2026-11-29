@@ -1,47 +1,51 @@
-# چشمک | فروشگاه عینک آفتابی
+# Cheshmak — eyewear store
 
-سایت فروشگاهی عینک با HTML، CSS و JavaScript خالص و یک بک‌اند Flask + SQLite.
-صفحهٔ اصلی (اسلایدر و کالکشن‌ها)، ویترین با فیلتر و مرتب‌سازی، صفحهٔ محصول،
-علاقه‌مندی‌ها، سبد خرید و فرم ثبت سفارش با کد پیگیری.
+Static storefront with a Flask + SQLite backend for the catalog and orders.
 
-## اجرا
+## Run
 
 ```bash
 pip install -r backend/requirements.txt
 python backend/app.py
 ```
 
-سپس <http://127.0.0.1:8000> را باز کن. همین سرور فایل‌های سایت را سرو می‌کند و API
-زیر `/api` هم روی همان آدرس است؛ پس تمام صفحه‌ها و ثبت سفارش با هم کار می‌کنند.
-جزئیات API در [`backend/README.md`](backend/README.md) آمده است.
+The site and the JSON API are served from the same process at http://127.0.0.1:8000.
+Use `SHOP_PORT`, `SHOP_HOST` and `SHOP_DB_PATH` to override the defaults.
 
-## ساختار
+## Tests
 
-```
-index.html          صفحهٔ اصلی
-shop.html           ویترین محصولات
-product.html        صفحهٔ محصول
-css/                استایل‌ها (پایه، فروشگاه، رابط، صفحه‌ها، فرم سفارش)
-js/data.js          دادهٔ محصولات و دسته‌بندی‌ها
-js/icons.js         اسپرایت آیکون‌های SVG
-js/chrome.js        هدر، منو، سبد و فوتر مشترک
-js/app.js           رندر کارت‌ها، ویترین و صفحهٔ محصول
-js/ui.js            سبد خرید، علاقه‌مندی‌ها و انیمیشن‌ها
-js/api.js           ارتباط با API و بارگذاری کاتالوگ
-js/checkout.js      فرم ثبت سفارش
-js/main.js          اتصال رویدادها
-backend/app.py      API و سرو کردن سایت
-backend/db.py       دیتابیس SQLite و بارگذاری اولیهٔ محصولات
+```bash
+python -m unittest discover -s backend/tests -t backend
 ```
 
-## نکته‌ها
+## Layout
 
-- اگر سرور روشن نباشد (مثلاً روی GitHub Pages)، سایت با دادهٔ `js/data.js` نمایش داده می‌شود
-  و فرم سفارش پیام «سرور در دسترس نیست» را نشان می‌دهد.
-- قیمت‌ها، هزینهٔ ارسال و جمع کل سفارش سمت سرور دوباره حساب می‌شوند.
-- نمونه‌کار نمایشی است؛ درگاه پرداخت واقعی وصل نیست.
+```
+index.html, shop.html, product.html   pages
+css/                                  styles
+js/                                   front-end scripts
+backend/app.py                        app factory and static files
+backend/api/                          catalog and order endpoints
+backend/database.py, schema.sql       SQLite schema and access
+backend/services/                     validation, pricing, tracking codes
+backend/tests/                        API tests
+```
+
+## Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | service status |
+| GET | `/api/categories` | categories |
+| GET | `/api/products` | catalog with filters and pagination |
+| GET | `/api/products/<id>` | product with related items |
+| GET | `/api/settings` | shipping settings |
+| POST | `/api/orders` | create an order |
+| GET | `/api/orders/<code>` | track an order |
+
+Prices, shipping and totals are always calculated on the server.
 
 ---
 
-نمونه‌کار طراحی و توسعه: کدلاین — [اینستاگرام](https://instagram.com/codelaine_dev) ·
-[ربات تلگرام](https://t.me/TiTi_02460_bot)
+Design and development: Codelaine — [Instagram](https://instagram.com/codelaine_dev) ·
+[Telegram](https://t.me/TiTi_02460_bot)
