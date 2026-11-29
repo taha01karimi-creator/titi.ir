@@ -25,6 +25,13 @@ const api = {
 
   // سرور را یک بار چک می‌کند تا بدانیم سفارش واقعی ثبت می‌شود یا نه
   async connect() {
+    // روی GitHub Pages فقط فایل استاتیک سرو می‌شود و API وجود ندارد؛
+    // پس درخواست بی‌مورد نمی‌فرستیم تا کنسول خطای ۴۰۴ نگیرد.
+    if (/\.github\.io$/.test(location.hostname)) {
+      this.online = false;
+      return false;
+    }
+
     try {
       const data = await this.request('/api/health');
       this.online = data.ok === true && data.products > 0;
