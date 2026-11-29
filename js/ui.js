@@ -1,6 +1,6 @@
 'use strict';
 
-// Small frame that flies from the card into the cart button
+// انیمیشن پرواز فریم از کارت به دکمهٔ سبد خرید
 function flyToCart(sourceEl, product) {
   const target = $('[data-open-cart]');
   if (!sourceEl || !target || !product) return;
@@ -23,7 +23,7 @@ function flyToCart(sourceEl, product) {
   setTimeout(() => fly.remove(), 850);
 }
 
-// Cart
+// سبد خرید
 function addToCart(id, qty = 1, sourceEl = null) {
   const p = byId(id);
   if (!p) return;
@@ -66,9 +66,13 @@ function renderCart() {
   const list = $('#cartItems');
   if (!list) return;
   const empty = $('#cartEmpty');
-  const lines = state.cart.map((l) => ({ product: byId(l.id), qty: l.qty })).filter((l) => l.product);
+  const lines = state.cart
+    .map((l) => ({ product: byId(l.id), qty: l.qty }))
+    .filter((l) => l.product);
 
-  list.innerHTML = lines.map(({ product: p, qty }) => `
+  list.innerHTML = lines
+    .map(
+      ({ product: p, qty }) => `
     <div class="cart-item" data-line="${p.id}">
       <a class="cart-item__thumb" href="product.html?id=${p.id}">${glassesSVG(p.cat, p.colors)}</a>
       <div class="cart-item__main">
@@ -86,7 +90,9 @@ function renderCart() {
           <button class="cart-item__del" data-remove="${p.id}" aria-label="حذف ${p.name}"><svg><use href="#i-trash"/></svg></button>
         </div>
       </div>
-    </div>`).join('');
+    </div>`
+    )
+    .join('');
 
   if (empty) empty.hidden = lines.length > 0;
   list.hidden = lines.length === 0;
@@ -138,13 +144,19 @@ function updateShippingMeter(subtotal) {
   else if (subtotal > 0) text.innerHTML = `تا ارسال رایگان <b>${money(remaining)}</b> باقی مانده`;
   else text.innerHTML = `خرید بالای <b>${money(FREE_SHIPPING)}</b> ارسال رایگان دارد`;
 
-  const thresholds = [0, FREE_SHIPPING * 0.25, FREE_SHIPPING * 0.5, FREE_SHIPPING * 0.75, FREE_SHIPPING];
+  const thresholds = [
+    0,
+    FREE_SHIPPING * 0.25,
+    FREE_SHIPPING * 0.5,
+    FREE_SHIPPING * 0.75,
+    FREE_SHIPPING,
+  ];
   $$('#shipMarks span').forEach((span, i) => {
     span.classList.toggle('is-reached', subtotal >= thresholds[i]);
   });
 }
 
-// Wishlist
+// علاقه‌مندی‌ها
 function toggleWish(id) {
   const p = byId(id);
   if (!p) return;
@@ -173,7 +185,9 @@ function renderWishDrawer() {
   const empty = $('#wishEmpty');
   const items = state.wish.map(byId).filter(Boolean);
 
-  box.innerHTML = items.map((p) => `
+  box.innerHTML = items
+    .map(
+      (p) => `
     <div class="cart-item" data-wline="${p.id}">
       <a class="cart-item__thumb" href="product.html?id=${p.id}">${glassesSVG(p.cat, p.colors)}</a>
       <div class="cart-item__main">
@@ -187,13 +201,15 @@ function renderWishDrawer() {
           <button class="cart-item__del" data-wish="${p.id}" aria-label="حذف از علاقه‌مندی"><svg><use href="#i-trash"/></svg></button>
         </div>
       </div>
-    </div>`).join('');
+    </div>`
+    )
+    .join('');
 
   if (empty) empty.hidden = items.length > 0;
   box.hidden = items.length === 0;
 }
 
-// Drawers and overlays
+// کشوها و لایه‌های روی صفحه
 const layerIds = ['cartDrawer', 'wishDrawer', 'searchOverlay', 'mobileMenu'];
 
 function openLayer(id) {
@@ -207,7 +223,11 @@ function openLayer(id) {
   document.body.classList.add('is-locked');
   if (id === 'cartDrawer') renderCart();
   if (id === 'wishDrawer') renderWishDrawer();
-  if (id === 'searchOverlay') setTimeout(() => { const i = $('#globalSearch'); if (i) i.focus(); }, 140);
+  if (id === 'searchOverlay')
+    setTimeout(() => {
+      const i = $('#globalSearch');
+      if (i) i.focus();
+    }, 140);
 }
 
 function closeLayers(except = null) {
@@ -226,7 +246,7 @@ function closeLayers(except = null) {
   closeFilters();
 }
 
-// Live search
+// جست‌وجوی زنده
 function renderSearchResults(term) {
   const box = $('#searchResults');
   if (!box) return;
@@ -236,14 +256,19 @@ function renderSearchResults(term) {
         const cat = catBySlug(p.cat);
         return `${p.name} ${p.brand} ${cat ? cat.name : ''} ${GENDER_LABEL[p.gender]}`.includes(q);
       })
-    : PRODUCTS.slice().sort((a, b) => b.rating - a.rating).slice(0, 4);
+    : PRODUCTS.slice()
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 4);
 
   if (!list.length) {
     box.innerHTML = `<div class="empty-state"><svg><use href="#i-search"/></svg><strong>نتیجه‌ای پیدا نشد</strong><p>عبارت کوتاه‌تری امتحان کن؛ مثلاً «گرد» یا «هوانوردی».</p></div>`;
     return;
   }
 
-  box.innerHTML = list.slice(0, 6).map((p) => `
+  box.innerHTML = list
+    .slice(0, 6)
+    .map(
+      (p) => `
     <a class="search-hit" href="product.html?id=${p.id}">
       <span class="search-hit__art">${glassesSVG(p.cat, p.colors)}</span>
       <span>
@@ -251,13 +276,15 @@ function renderSearchResults(term) {
         <span class="search-hit__meta">${p.brand} · ${catBySlug(p.cat).name}</span>
       </span>
       <span class="search-hit__price">${faNum(p.price)}</span>
-    </a>`).join('');
+    </a>`
+    )
+    .join('');
 
   const all = $('#searchAll');
   if (all && q) all.href = `shop.html?q=${encodeURIComponent(q)}`;
 }
 
-// Shop filters
+// فیلترهای ویترین
 function openFilters() {
   const panel = $('#filterPanel');
   const backdrop = $('#filtersBackdrop');
@@ -281,7 +308,7 @@ function setShop(patch, { reset = true } = {}) {
   renderShop(reset);
 }
 
-// Hero slider
+// اسلایدر صفحهٔ اصلی
 function initHero() {
   const slides = $$('.hero-slide');
   const stage = $('#heroStage');
@@ -326,8 +353,14 @@ function initHero() {
     clearInterval(timer);
     if (!paused) timer = setInterval(next, DURATION);
   }
-  function pause() { paused = true; clearInterval(timer); }
-  function resume() { paused = false; restart(); }
+  function pause() {
+    paused = true;
+    clearInterval(timer);
+  }
+  function resume() {
+    paused = false;
+    restart();
+  }
 
   const nextBtn = $('#heroNext');
   const prevBtn = $('#heroPrev');
@@ -348,7 +381,10 @@ function initHero() {
     if (startX === null) return;
     const dx = e.clientX - startX;
     startX = null;
-    if (Math.abs(dx) > 55) { if (dx > 0) prev(); else next(); }
+    if (Math.abs(dx) > 55) {
+      if (dx > 0) prev();
+      else next();
+    }
   });
 
   restart();
@@ -380,32 +416,39 @@ function initReveal() {
     items.forEach((el) => el.classList.add('is-in'));
     return;
   }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-in');
-        io.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1, rootMargin: '0px 0px -40px' });
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: '0px 0px -40px' }
+  );
   items.forEach((el) => io.observe(el));
 }
 
 function initTilt() {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   let raf = null;
-  document.addEventListener('pointermove', (e) => {
-    const card = e.target.closest('.p-card');
-    if (!card) return;
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = null;
-      const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - 0.5;
-      const py = (e.clientY - r.top) / r.height - 0.5;
-      card.style.transform = `perspective(950px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg) translateY(-4px)`;
-    });
-  }, { passive: true });
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      const card = e.target.closest('.p-card');
+      if (!card) return;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = null;
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(950px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg) translateY(-4px)`;
+      });
+    },
+    { passive: true }
+  );
 
   document.addEventListener('pointerout', (e) => {
     const card = e.target.closest('.p-card');
@@ -430,11 +473,17 @@ function initCounters() {
     }
     requestAnimationFrame(frame);
   };
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) { animate(entry.target); io.unobserve(entry.target); }
-    });
-  }, { threshold: 0.5 });
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          animate(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.5 }
+  );
   els.forEach((el) => io.observe(el));
 }
 
@@ -455,13 +504,21 @@ function initTestimonials() {
 
   const nx = $('#testiNext');
   const pv = $('#testiPrev');
-  if (nx) nx.addEventListener('click', () => { index = index >= maxIndex() ? 0 : index + 1; apply(); });
-  if (pv) pv.addEventListener('click', () => { index = index <= 0 ? maxIndex() : index - 1; apply(); });
+  if (nx)
+    nx.addEventListener('click', () => {
+      index = index >= maxIndex() ? 0 : index + 1;
+      apply();
+    });
+  if (pv)
+    pv.addEventListener('click', () => {
+      index = index <= 0 ? maxIndex() : index - 1;
+      apply();
+    });
   window.addEventListener('resize', () => setTimeout(apply, 150));
   apply();
 }
 
-// Rail arrows
+// دکمه‌های ریل محصولات
 function initRails() {
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-rail]');

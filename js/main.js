@@ -1,6 +1,6 @@
 'use strict';
 
-// One delegated listener keeps dynamically rendered cards working
+// یک شنوندهٔ سراسری تا کارت‌های تازه‌ساخته هم کار کنند
 function bindGlobalEvents() {
   document.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
@@ -31,18 +31,40 @@ function bindGlobalEvents() {
       return;
     }
 
-    if (e.target.closest('[data-open-cart]')) { e.preventDefault(); openLayer('cartDrawer'); return; }
-    if (e.target.closest('[data-open-wish]')) { e.preventDefault(); openLayer('wishDrawer'); return; }
-    if (e.target.closest('[data-open-menu]')) { e.preventDefault(); openLayer('mobileMenu'); return; }
+    if (e.target.closest('[data-open-cart]')) {
+      e.preventDefault();
+      openLayer('cartDrawer');
+      return;
+    }
+    if (e.target.closest('[data-open-wish]')) {
+      e.preventDefault();
+      openLayer('wishDrawer');
+      return;
+    }
+    if (e.target.closest('[data-open-menu]')) {
+      e.preventDefault();
+      openLayer('mobileMenu');
+      return;
+    }
     if (e.target.closest('[data-open-search]')) {
       e.preventDefault();
       renderSearchResults('');
       openLayer('searchOverlay');
       return;
     }
-    if (e.target.closest('[data-close-all]')) { e.preventDefault(); closeLayers(); return; }
-    if (e.target.id === 'overlay' || e.target.id === 'filtersBackdrop') { closeLayers(); return; }
-    if (e.target.id === 'searchOverlay' && !e.target.closest('.search-box')) { closeLayers(); return; }
+    if (e.target.closest('[data-close-all]')) {
+      e.preventDefault();
+      closeLayers();
+      return;
+    }
+    if (e.target.id === 'overlay' || e.target.id === 'filtersBackdrop') {
+      closeLayers();
+      return;
+    }
+    if (e.target.id === 'searchOverlay' && !e.target.closest('.search-box')) {
+      closeLayers();
+      return;
+    }
 
     const term = e.target.closest('[data-term]');
     if (term) {
@@ -61,18 +83,19 @@ function bindGlobalEvents() {
     }
   });
 
+  // دکمهٔ سبد خرید فرم ثبت سفارش را باز می‌کند
   const checkout = $('#checkoutBtn');
   if (checkout) {
-    checkout.addEventListener('click', () => {
-      if (!state.cart.length) { toast('سبد خرید خالی است؛ اول یک عینک انتخاب کن.', 'warn'); return; }
-      toast('این نسخه نمایشی است؛ درگاه پرداخت متصل نشده.');
-    });
+    checkout.addEventListener('click', openCheckout);
   }
 
   const wishAddAll = $('#wishAddAll');
   if (wishAddAll) {
     wishAddAll.addEventListener('click', () => {
-      if (!state.wish.length) { toast('لیست علاقه‌مندی خالی است.', 'warn'); return; }
+      if (!state.wish.length) {
+        toast('لیست علاقه‌مندی خالی است.', 'warn');
+        return;
+      }
       state.wish.forEach((id) => {
         const line = state.cart.find((l) => l.id === id);
         if (line) line.qty = clamp(line.qty + 1, 1, 10);
@@ -89,7 +112,10 @@ function bindGlobalEvents() {
   const clearWish = $('#clearWish');
   if (clearWish) {
     clearWish.addEventListener('click', () => {
-      if (!state.wish.length) { toast('لیست علاقه‌مندی خالی است.', 'warn'); return; }
+      if (!state.wish.length) {
+        toast('لیست علاقه‌مندی خالی است.', 'warn');
+        return;
+      }
       state.wish = [];
       saveWish();
       updateBadges();
@@ -132,7 +158,7 @@ function bindGlobalEvents() {
   }
 }
 
-// Shop page controls
+// کنترل‌های صفحهٔ ویترین
 function bindShopEvents() {
   const cats = $('#shopCats');
   if (cats) {
@@ -171,10 +197,20 @@ function bindShopEvents() {
   }
 
   const onlyOffers = $('#onlyOffers');
-  if (onlyOffers) onlyOffers.addEventListener('change', () => setShop({ offers: onlyOffers.checked }));
+  if (onlyOffers)
+    onlyOffers.addEventListener('change', () => setShop({ offers: onlyOffers.checked }));
 
   const reset = () => {
-    setShop({ cats: [], gender: 'all', min: 0, max: PRICE_MAX, offers: false, q: '', sort: 'featured', wish: false });
+    setShop({
+      cats: [],
+      gender: 'all',
+      min: 0,
+      max: PRICE_MAX,
+      offers: false,
+      q: '',
+      sort: 'featured',
+      wish: false,
+    });
     const sortSel = $('#sortSelect');
     if (sortSel) sortSel.value = 'featured';
   };
@@ -184,7 +220,10 @@ function bindShopEvents() {
   });
 
   const apply = $('#applyFilters');
-  if (apply) apply.addEventListener('click', () => { closeFilters(); });
+  if (apply)
+    apply.addEventListener('click', () => {
+      closeFilters();
+    });
 
   const open = $('#openFilters');
   if (open) open.addEventListener('click', openFilters);
@@ -232,7 +271,11 @@ function bindShopEvents() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  // اگر بک‌اند روشن باشد، محصولات از دیتابیس خوانده می‌شوند؛
+  // در حالت استاتیک همان دادهٔ js/data.js استفاده می‌شود.
+  await loadCatalogFromServer();
+
   renderCart();
   renderWishDrawer();
   updateBadges();

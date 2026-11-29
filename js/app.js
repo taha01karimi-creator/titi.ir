@@ -17,7 +17,7 @@ const PRICE_MAX = 6000000;
 const GENDER_LABEL = { women: 'زنانه', men: 'مردانه', kids: 'بچگانه' };
 const PAGE = document.body.dataset.page || 'home';
 
-// Private-mode browsers can block localStorage, so every access is guarded
+// در حالت مرور خصوصی ممکن است localStorage بسته باشد؛ هر دسترسی محافظت شده است
 const Storage = {
   get(key, fallback) {
     try {
@@ -31,7 +31,7 @@ const Storage = {
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // nothing to do if the write is rejected
+      // اگر نوشتن رد شد، کاری لازم نیست
     }
   },
 };
@@ -57,7 +57,7 @@ const saveWish = () => Storage.set('cheshmak:wish', state.wish);
 
 let svgSeq = 0;
 
-// Shapes shared by the SVG fallback and the small cart thumbnails
+// شکل فریم‌ها که هم در نسخهٔ SVG و هم در تصویرهای کوچک سبد استفاده می‌شود
 const LENS_SHAPES = {
   classic: '<rect x="10" y="18" width="80" height="54" rx="15"/>',
   aviator: '<path d="M12 24H82c7 0 7 9 2 19-7 15-19 25-36 25S22 58 16 43C10 32 10 24 12 24Z"/>',
@@ -112,21 +112,29 @@ function glassesSVG(shape = 'classic', tint = ['#1b2235', '#38405c']) {
 </svg>`;
 }
 
-// Frame specs are derived from the category instead of repeating them per product
+// مشخصات فریم از دسته‌بندی حساب می‌شود تا برای هر محصول تکرار نشود
 function productSpecs(p) {
   const metal = METAL_SHAPES.includes(p.cat);
-  const width = p.gender === 'kids' ? '۱۲۴ mm' : p.cat === 'oversize' ? '۱۴۸ mm' : p.cat === 'sport' ? '۱۴۲ mm' : '۱۳۸ mm';
+  const width =
+    p.gender === 'kids'
+      ? '۱۲۴ mm'
+      : p.cat === 'oversize'
+        ? '۱۴۸ mm'
+        : p.cat === 'sport'
+          ? '۱۴۲ mm'
+          : '۱۳۸ mm';
   return {
     material: metal ? 'تیتانیوم / استیل' : p.cat === 'clear' ? 'استات کریستال' : 'استات ایتالیایی',
     size: width,
     weight: p.gender === 'kids' ? '۱۸ گرم' : metal ? '۲۱ گرم' : '۲۶ گرم',
-    lens: p.cat === 'mirror' ? 'آینه‌ای UV400' : p.cat === 'sport' ? 'پلاریزه UV400' : 'گرادیان UV400',
+    lens:
+      p.cat === 'mirror' ? 'آینه‌ای UV400' : p.cat === 'sport' ? 'پلاریزه UV400' : 'گرادیان UV400',
   };
 }
 
 const productImage = (p) => `assets/products/${p.id}.jpg`;
 
-// Only draw the vector frame when the photo itself fails
+// فریم برداری فقط وقتی کشیده می‌شود که عکس محصول لود نشود
 function imgFallback(img) {
   img.style.display = 'none';
   const art = img.parentNode && img.parentNode.querySelector('.p-card__art');
@@ -137,7 +145,7 @@ function imgFallback(img) {
 
 const discountOf = (p) => (p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
 
-// Used by the home rails, the shop grid and the wishlist
+// در ریل‌های صفحهٔ اصلی، ویترین و علاقه‌مندی‌ها استفاده می‌شود
 function productCard(p) {
   const off = discountOf(p);
   const wished = state.wish.includes(p.id);
@@ -206,7 +214,8 @@ function renderCatStrip() {
   const box = $('#catStrip');
   if (!box) return;
   box.innerHTML = CATEGORIES.map(
-    (c) => `<a href="shop.html?cat=${c.slug}" class="cat-strip__item"><i style="background:${c.tint[1]}"></i>${c.name}</a>`
+    (c) =>
+      `<a href="shop.html?cat=${c.slug}" class="cat-strip__item"><i style="background:${c.tint[1]}"></i>${c.name}</a>`
   ).join('');
 }
 
@@ -220,7 +229,12 @@ function renderHomeRails() {
     const box = $(sel);
     if (!box) return;
     box.innerHTML = cats
-      .map((cat) => railSection(cat, PRODUCTS.filter((p) => p.cat === cat.slug)))
+      .map((cat) =>
+        railSection(
+          cat,
+          PRODUCTS.filter((p) => p.cat === cat.slug)
+        )
+      )
       .join('');
   });
 }
@@ -242,7 +256,10 @@ function renderWishRail() {
   const items = state.wish.map(byId).filter(Boolean);
   track.innerHTML = items.map(productCard).join('');
   if (empty) empty.hidden = items.length > 0;
-  if (count) count.textContent = items.length ? `${faNum(items.length)} محصول ذخیره شده` : 'هیچ محصولی ذخیره نشده';
+  if (count)
+    count.textContent = items.length
+      ? `${faNum(items.length)} محصول ذخیره شده`
+      : 'هیچ محصولی ذخیره نشده';
 }
 
 function renderTestimonials() {
@@ -295,12 +312,25 @@ function matchesShop(p) {
 function sortShop(list) {
   const copy = list.slice();
   switch (state.shop.sort) {
-    case 'cheap': copy.sort((a, b) => a.price - b.price); break;
-    case 'expensive': copy.sort((a, b) => b.price - a.price); break;
-    case 'rating': copy.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews); break;
-    case 'new': copy.sort((a, b) => Number(b.badge === 'جدید') - Number(a.badge === 'جدید') || b.reviews - a.reviews); break;
-    case 'off': copy.sort((a, b) => discountOf(b) - discountOf(a)); break;
-    default: copy.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0) || b.reviews - a.reviews);
+    case 'cheap':
+      copy.sort((a, b) => a.price - b.price);
+      break;
+    case 'expensive':
+      copy.sort((a, b) => b.price - a.price);
+      break;
+    case 'rating':
+      copy.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+      break;
+    case 'new':
+      copy.sort(
+        (a, b) => Number(b.badge === 'جدید') - Number(a.badge === 'جدید') || b.reviews - a.reviews
+      );
+      break;
+    case 'off':
+      copy.sort((a, b) => discountOf(b) - discountOf(a));
+      break;
+    default:
+      copy.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0) || b.reviews - a.reviews);
   }
   return copy;
 }
@@ -328,22 +358,30 @@ function syncShopUrl() {
   try {
     history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
   } catch {
-    // Opening shop.html straight from disk does not allow URL updates
+    // باز کردن shop.html مستقیم از دیسک اجازهٔ تغییر آدرس را نمی‌دهد
   }
 }
 
 function renderShopChips() {
   const cats = $('#shopCats');
   if (cats) {
-    cats.innerHTML = [`<button class="chip ${state.shop.cats.length ? '' : 'is-active'}" data-shopcat="all">همه</button>`]
-      .concat(CATEGORIES.map((c) => `<button class="chip ${state.shop.cats.includes(c.slug) ? 'is-active' : ''}" data-shopcat="${c.slug}">${c.name}</button>`))
+    cats.innerHTML = [
+      `<button class="chip ${state.shop.cats.length ? '' : 'is-active'}" data-shopcat="all">همه</button>`,
+    ]
+      .concat(
+        CATEGORIES.map(
+          (c) =>
+            `<button class="chip ${state.shop.cats.includes(c.slug) ? 'is-active' : ''}" data-shopcat="${c.slug}">${c.name}</button>`
+        )
+      )
       .join('');
   }
 
   const panelCats = $('#filterCats');
   if (panelCats) {
     panelCats.innerHTML = CATEGORIES.map(
-      (c) => `<label class="opt"><input type="checkbox" value="${c.slug}" ${state.shop.cats.includes(c.slug) ? 'checked' : ''}><span>${c.name}</span><small>${faNum(PRODUCTS.filter((p) => p.cat === c.slug).length)}</small></label>`
+      (c) =>
+        `<label class="opt"><input type="checkbox" value="${c.slug}" ${state.shop.cats.includes(c.slug) ? 'checked' : ''}><span>${c.name}</span><small>${faNum(PRODUCTS.filter((p) => p.cat === c.slug).length)}</small></label>`
     ).join('');
   }
 
@@ -369,12 +407,31 @@ function renderActiveFilters() {
   const box = $('#activeFilters');
   if (!box) return;
   const chips = [];
-  state.shop.cats.forEach((slug) => chips.push(`<button class="filter-pill" data-remove-cat="${slug}">${catBySlug(slug).name} <svg><use href="#i-close"/></svg></button>`));
-  if (state.shop.gender !== 'all') chips.push(`<button class="filter-pill" data-remove-gender>${GENDER_LABEL[state.shop.gender]} <svg><use href="#i-close"/></svg></button>`);
-  if (state.shop.offers) chips.push('<button class="filter-pill" data-remove-offers>فقط تخفیف‌دار <svg><use href="#i-close"/></svg></button>');
-  if (state.shop.max < PRICE_MAX) chips.push(`<button class="filter-pill" data-remove-price>تا ${money(state.shop.max)} <svg><use href="#i-close"/></svg></button>`);
-  if (state.shop.q) chips.push(`<button class="filter-pill" data-remove-q>«${state.shop.q}» <svg><use href="#i-close"/></svg></button>`);
-  if (state.shop.wish) chips.push('<button class="filter-pill" data-remove-wish>علاقه‌مندی‌ها <svg><use href="#i-close"/></svg></button>');
+  state.shop.cats.forEach((slug) =>
+    chips.push(
+      `<button class="filter-pill" data-remove-cat="${slug}">${catBySlug(slug).name} <svg><use href="#i-close"/></svg></button>`
+    )
+  );
+  if (state.shop.gender !== 'all')
+    chips.push(
+      `<button class="filter-pill" data-remove-gender>${GENDER_LABEL[state.shop.gender]} <svg><use href="#i-close"/></svg></button>`
+    );
+  if (state.shop.offers)
+    chips.push(
+      '<button class="filter-pill" data-remove-offers>فقط تخفیف‌دار <svg><use href="#i-close"/></svg></button>'
+    );
+  if (state.shop.max < PRICE_MAX)
+    chips.push(
+      `<button class="filter-pill" data-remove-price>تا ${money(state.shop.max)} <svg><use href="#i-close"/></svg></button>`
+    );
+  if (state.shop.q)
+    chips.push(
+      `<button class="filter-pill" data-remove-q>«${state.shop.q}» <svg><use href="#i-close"/></svg></button>`
+    );
+  if (state.shop.wish)
+    chips.push(
+      '<button class="filter-pill" data-remove-wish>علاقه‌مندی‌ها <svg><use href="#i-close"/></svg></button>'
+    );
   box.innerHTML = chips.join('');
   box.hidden = chips.length === 0;
 }
