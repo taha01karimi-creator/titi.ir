@@ -787,3 +787,52 @@ const TESTIMONIALS = [
     rating: 5,
   },
 ];
+
+// دو کالکشن قیمتی: اقتصادی (ارزان‌ترین قاب هر سبک) و پرفروش (پرطرفدارترین‌ها)
+const COLLECTIONS = {
+  budget: {
+    key: 'budget',
+    name: 'اقتصادی',
+    sub: 'هفت قاب با کمترین قیمت',
+    lead: 'ارزان‌ترین قاب هر سبک را جدا کرده‌ایم تا با کمترین بودجه هم یک فریم درست داشته باشی.',
+    image: 'assets/products/p18.jpg',
+  },
+  bestsellers: {
+    key: 'bestsellers',
+    name: 'پرفروش',
+    sub: 'هفت قاب پرطرفدار',
+    lead: 'پرخریدترین قاب‌های چشمک بر اساس تعداد فروش، با قیمت و تخفیفِ به‌روز.',
+    image: 'assets/products/p36.jpg',
+  },
+};
+
+function collectionItems(key) {
+  const budget = key === 'budget';
+  // اقتصادی: اول قاب‌های بزرگسال (ارزان‌ترین هر سبک)، بعد بچگانه؛ پرفروش: بیشترین تعداد فروش
+  const sorted = PRODUCTS.slice().sort((a, b) => {
+    if (budget) return (a.gender === 'kids') - (b.gender === 'kids') || a.price - b.price;
+    return b.reviews - a.reviews || b.rating - a.rating;
+  });
+  const picked = [];
+  const seenCat = new Set();
+  sorted.forEach((p) => {
+    if (picked.length >= 7 || seenCat.has(p.cat)) return;
+    seenCat.add(p.cat);
+    picked.push(p);
+  });
+  sorted.forEach((p) => {
+    if (picked.length >= 7) return;
+    if (!picked.includes(p)) picked.push(p);
+  });
+  return budget ? picked.sort((a, b) => a.price - b.price) : picked;
+}
+
+function collectionStats(items) {
+  const prices = items.map((p) => p.price);
+  return {
+    min: Math.min(...prices),
+    max: Math.max(...prices),
+    avg: Math.round(prices.reduce((sum, n) => sum + n, 0) / prices.length),
+    saved: items.reduce((sum, p) => sum + (p.oldPrice ? p.oldPrice - p.price : 0), 0),
+  };
+}

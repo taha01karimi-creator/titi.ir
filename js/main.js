@@ -306,6 +306,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     bindShopEvents();
   }
 
+  if (PAGE === 'collection') {
+    renderCollection();
+  }
+
   if (PAGE === 'product') {
     renderProduct();
   }

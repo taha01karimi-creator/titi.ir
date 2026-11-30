@@ -440,6 +440,40 @@ function renderActiveFilters() {
   box.hidden = chips.length === 0;
 }
 
+function renderCollection() {
+  const key = new URLSearchParams(location.search).get('c') === 'bestsellers' ? 'bestsellers' : 'budget';
+  const meta = COLLECTIONS[key];
+  const items = collectionItems(key);
+  const stats = collectionStats(items);
+
+  document.title = `${meta.name} | چشمک`;
+  const crumb = $('#collectionCrumb');
+  if (crumb) crumb.textContent = `کالکشن ${meta.name}`;
+  const title = $('#collectionTitle');
+  if (title) title.textContent = `کالکشن ${meta.name}`;
+  const sub = $('#collectionSub');
+  if (sub) sub.textContent = meta.lead;
+
+  const grid = $('#collectionGrid');
+  if (grid) grid.innerHTML = items.map(productCard).join('');
+
+  const statsBox = $('#collectionStats');
+  if (statsBox) {
+    statsBox.innerHTML = `
+      <div><b>${faNum(items.length)}</b><span>قاب</span></div>
+      <div><b>${faNum(stats.min)}</b><span>ارزان‌ترین (تومان)</span></div>
+      <div><b>${faNum(stats.max)}</b><span>گران‌ترین (تومان)</span></div>
+      <div><b>${faNum(stats.avg)}</b><span>میانگین قیمت</span></div>`;
+  }
+
+  const note = $('#collectionNote');
+  if (note) {
+    note.textContent = stats.saved
+      ? `در این کالکشن ${money(stats.saved)} تخفیف روی قیمت قبلی محصولات هست.`
+      : 'همهٔ قیمت‌ها به‌روز و بدون تخفیف قبلی ثبت شده‌اند.';
+  }
+}
+
 function renderShop(reset = false) {
   const grid = $('#shopGrid');
   if (!grid) return;
