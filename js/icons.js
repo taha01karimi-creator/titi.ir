@@ -57,9 +57,6 @@ const ICON_SPRITE = `
         <path d="M20 11a8 8 0 1 0-2.3 5.7"/>
         <path d="M20 5v6h-6"/>
       </symbol>
-      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>
-      </symbol>
       <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="5" width="18" height="14" rx="2.5"/>
         <path d="m4 7 8 6 8-6"/>
@@ -71,10 +68,6 @@ const ICON_SPRITE = `
       </symbol>
       <symbol id="i-telegram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <path d="m21 4-3 16-6-4-3 3v-4l9-9-11 6-4-2z"/>
-      </symbol>
-      <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20.5 11.7A8.5 8.5 0 0 1 7.9 19.4L3.5 20.5l1.1-4.3A8.5 8.5 0 1 1 20.5 11.7z"/>
-        <path d="M9 9c0 3 2 5 5 5.4l1-1.4 2 1c0 1.2-1 2-2.2 2-3.7 0-6.8-3-6.8-6.8C8 7.8 8.8 7 10 7l1 2z"/>
       </symbol>
       <symbol id="i-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 19V5M6 11l6-6 6 6"/>
@@ -104,19 +97,8 @@ const ICON_SPRITE = `
         <circle cx="9" cy="7" r="2.4"/>
         <circle cx="15" cy="17" r="2.4"/>
       </symbol>
-      <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M17.7 6.3l-2.8 2.8M9.1 14.9l-2.8 2.8"/>
-      </symbol>
       <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/>
-      </symbol>
-      <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m3 16 13-13 5 5L8 21z"/>
-        <path d="m7 12 2 2M10 9l2 2M13 6l2 2"/>
-      </symbol>
-      <symbol id="i-feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 4c-6 0-11 4-11 10v6M4 20h9"/>
-        <path d="M20 4c0 6-4 10-10 10"/>
       </symbol>
     </defs>
   </svg>

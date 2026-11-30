@@ -42,6 +42,11 @@
   box-sizing: border-box;
 }
 
+/* حالت‌های خالی و بخش‌های پنهان نباید با display خودشان روی hidden غلبه کنند */
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--head-h) + 22px);

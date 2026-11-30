@@ -281,7 +281,7 @@ function renderSearchResults(term) {
     .join('');
 
   const all = $('#searchAll');
-  if (all && q) all.href = `shop.html?q=${encodeURIComponent(q)}`;
+  if (all) all.href = q ? `shop.html?q=${encodeURIComponent(q)}` : 'shop.html';
 }
 
 // فیلترهای ویترین

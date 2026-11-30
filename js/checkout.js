@@ -41,6 +41,27 @@ const CHECKOUT_FIELDS = [
 
 let checkoutLayer = null;
 
+// روی هاست استاتیک (مثل GitHub Pages) API وجود ندارد؛ سفارش به‌صورت نمایشی ثبت می‌شود
+const DEMO_CHECKOUT =
+  location.protocol === 'file:' ||
+  /\.github\.io$/.test(location.hostname) ||
+  /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+
+// ارقام فارسی/عربی و فاصله‌ها را به رقم عادی تبدیل می‌کند تا اعتبارسنجی شماره درست کار کند
+function normalizeDigits(value) {
+  return String(value || '')
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[\s()-]/g, '');
+}
+
+function demoOrderCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i += 1) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+  return `CL-${code}`;
+}
+
 function checkoutFormHTML() {
   const rows = CHECKOUT_FIELDS.map(
     (field) => `
@@ -137,12 +158,15 @@ function openCheckout() {
 
   note.textContent = api.online
     ? ''
-    : 'سرور فروشگاه در دسترس نیست؛ برای ثبت سفارش باید سرور روشن باشد.';
-  note.classList.toggle('is-error', !api.online);
+    : DEMO_CHECKOUT
+      ? 'این نسخهٔ نمایشی است؛ سفارش بدون پرداخت و به‌صورت آزمایشی ثبت می‌شود.'
+      : 'سرور فروشگاه در دسترس نیست؛ برای ثبت سفارش باید سرور روشن باشد.';
+  note.classList.toggle('is-error', !api.online && !DEMO_CHECKOUT);
   done.hidden = true;
   form.hidden = false;
   layer.querySelector('#checkoutSummary').innerHTML = summaryHTML();
 
+  closeLayers();
   layer.classList.add('is-open');
   layer.setAttribute('aria-hidden', 'false');
   document.body.classList.add('is-locked');
@@ -160,12 +184,20 @@ function closeCheckout() {
 
 function validateCheckout(values) {
   if (values.name.trim().length < 3) return 'نام و نام خانوادگی را کامل بنویس.';
-  if (!/^09\d{9}$/.test(values.phone.trim())) return 'شمارهٔ موبایل باید ۱۱ رقم و با ۰۹ شروع شود.';
+  if (!/^09\d{9}$/.test(normalizeDigits(values.phone))) return 'شمارهٔ موبایل باید ۱۱ رقم و با ۰۹ شروع شود.';
   if (values.city.trim().length < 2) return 'نام شهر را بنویس.';
   if (values.address.trim().length < 10) return 'نشانی را کامل‌تر بنویس (حداقل ۱۰ کاراکتر).';
-  if (values.postal.trim() && !/^\d{10}$/.test(values.postal.trim()))
+  if (values.postal.trim() && !/^\d{10}$/.test(normalizeDigits(values.postal)))
     return 'کد پستی باید ۱۰ رقم باشد.';
   return '';
+}
+
+function showCheckoutDone(layer, code, total) {
+  layer.querySelector('#checkoutCode').textContent = code;
+  layer.querySelector('#checkoutDoneNote').textContent =
+    `مبلغ ${money(total)} — این کد فقط برای پیگیری نسخهٔ نمایشی است.`;
+  layer.querySelector('#checkoutForm').hidden = true;
+  layer.querySelector('#checkoutDone').hidden = false;
 }
 
 async function submitCheckout(event) {
@@ -175,7 +207,6 @@ async function submitCheckout(event) {
   const form = layer.querySelector('#checkoutForm');
   const note = layer.querySelector('#checkoutNote');
   const submit = layer.querySelector('#checkoutSubmit');
-  const done = layer.querySelector('#checkoutDone');
 
   const data = new FormData(form);
   const values = Object.fromEntries(data.entries());
@@ -187,9 +218,19 @@ async function submitCheckout(event) {
     return;
   }
 
-  if (!api.online) {
+  if (!api.online && !DEMO_CHECKOUT) {
     note.textContent = 'سرور فروشگاه در دسترس نیست؛ برای ثبت سفارش باید سرور روشن باشد.';
     note.classList.add('is-error');
+    return;
+  }
+
+  if (!api.online && DEMO_CHECKOUT) {
+    showCheckoutDone(layer, demoOrderCode(), cartTotals().total);
+    state.cart = [];
+    saveCart();
+    renderCart();
+    updateBadges();
+    toast('سفارش نمایشی ثبت شد؛ پرداخت واقعی ندارد');
     return;
   }
 
@@ -201,27 +242,22 @@ async function submitCheckout(event) {
   try {
     const result = await api.createOrder({
       customer: {
-        name: values.name,
-        phone: values.phone,
-        city: values.city,
-        address: values.address,
-        postal: values.postal || '',
+        name: values.name.trim(),
+        phone: normalizeDigits(values.phone),
+        city: values.city.trim(),
+        address: values.address.trim(),
+        postal: normalizeDigits(values.postal || ''),
       },
       items: state.cart.map((line) => ({ id: line.id, qty: line.qty })),
       note: values.note || '',
     });
 
-    layer.querySelector('#checkoutCode').textContent = result.order.code;
-    layer.querySelector('#checkoutDoneNote').textContent =
-      `مبلغ ${money(result.order.total)} — برای پیگیری این کد را نگه دار.`;
+    showCheckoutDone(layer, result.order.code, result.order.total);
 
     state.cart = [];
     saveCart();
     renderCart();
     updateBadges();
-
-    form.hidden = true;
-    done.hidden = false;
     toast('سفارش با موفقیت ثبت شد');
   } catch (error) {
     note.textContent = error.message || 'ثبت سفارش انجام نشد؛ دوباره تلاش کن.';

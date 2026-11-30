@@ -71,6 +71,7 @@ function bindGlobalEvents() {
       const input = $('#globalSearch');
       if (input) input.value = term.dataset.term;
       renderSearchResults(term.dataset.term);
+      return;
     }
   });
 
@@ -263,7 +264,7 @@ function bindShopEvents() {
         const slug = e.target.closest('[data-remove-cat]').dataset.removeCat;
         setShop({ cats: state.shop.cats.filter((c) => c !== slug) });
       } else if (e.target.closest('[data-remove-gender]')) setShop({ gender: 'all' });
-      else if (e.target.closest('[data-remove-offers]')) setShop({ offers: false });
+      else if (e.target.closest('[data-remove-offers]')) setShop({ offers: false, sort: 'featured' });
       else if (e.target.closest('[data-remove-price]')) setShop({ max: PRICE_MAX });
       else if (e.target.closest('[data-remove-q]')) setShop({ q: '' });
       else if (e.target.closest('[data-remove-wish]')) setShop({ wish: false });

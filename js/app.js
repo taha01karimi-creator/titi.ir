@@ -151,6 +151,8 @@ function productCard(p) {
   const wished = state.wish.includes(p.id);
   const cat = catBySlug(p.cat);
 
+  // قاب برداری فقط هنگام خطای تصویر ساخته می‌شود (imgFallback)؛
+  // بنابراین هر کارت یک SVG کامل و گرادیان اضافه در DOM ندارد.
   return `
 <article class="p-card" data-id="${p.id}">
   <div class="p-card__visual">
@@ -292,6 +294,8 @@ function readShopParams() {
   if (q) s.q = q;
   const sort = params.get('sort');
   if (['cheap', 'expensive', 'rating', 'new'].includes(sort)) s.sort = sort;
+  // لینک «تخفیف‌ها» هم فیلتر تخفیف را روشن می‌کند و هم مرتب‌سازی را تخفیف‌محور
+  if (sort === 'off') s.sort = 'off';
 }
 
 function matchesShop(p) {
@@ -342,7 +346,7 @@ function shopTitle() {
   if (s.offers) return 'محصولات تخفیف‌دار';
   if (s.cats.length === 1) return `عینک ${catBySlug(s.cats[0]).name}`;
   if (s.gender !== 'all') return `کالکشن ${GENDER_LABEL[s.gender]}`;
-  return 'همه ۵۵ عینک';
+  return `همه ${faNum(PRODUCTS.length)} عینک`;
 }
 
 function syncShopUrl() {
@@ -464,6 +468,10 @@ function renderShop(reset = false) {
 
   const crumb = $('#shopCrumb');
   if (crumb) crumb.textContent = shopTitle();
+
+  // عددهای هدر ویترین از همان داده‌های واقعی خوانده می‌شود، نه متن ثابت
+  const heroCount = $('.shop-hero__stats div b');
+  if (heroCount) heroCount.textContent = faNum(PRODUCTS.length);
 
   const docTitle = shopTitle();
   document.title = `${docTitle} | چشمک`;
